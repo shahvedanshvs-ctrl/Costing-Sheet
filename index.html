@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Tana Bana</title>
+  <meta name="theme-color" content="#2b2350">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Tana Bana">
+  <link rel="manifest" href="manifest.json">
+  <link rel="apple-touch-icon" href="icons/icon-180.png">
+  <link rel="icon" type="image/png" href="icons/icon-192.png">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+  <!-- ============ LIST SCREEN ============ -->
+  <section id="screen-list" class="screen active">
+    <header class="topbar">
+      <div class="brand">Tana Bana <small>ताना बाना</small></div>
+      <button class="icon-btn" id="btn-open-settings" aria-label="Settings">⚙︎</button>
+    </header>
+
+    <div class="statusbar" id="statusbar">
+      <span id="net-status" class="net"></span>
+      <span id="pending-count"></span>
+      <button class="btn small" id="btn-sync-now">Sync now</button>
+    </div>
+    <div class="notice warn hidden" id="setup-notice">
+      Sync is not set up yet. Open <b>Settings ⚙︎</b> and paste the Google web app URL.
+      Entries are still saved safely on this phone.
+    </div>
+
+    <main id="entry-list" class="list"></main>
+    <p class="empty hidden" id="empty-msg">No entries yet.<br>Tap <b>+ New Entry</b> to begin.</p>
+
+    <div class="bottom-bar">
+      <button class="btn primary huge" id="btn-new">+ New Entry <small>नई एंट्री</small></button>
+    </div>
+  </section>
+
+  <!-- ============ ENTRY FORM SCREEN ============ -->
+  <section id="screen-form" class="screen">
+    <header class="topbar">
+      <button class="icon-btn" id="btn-form-back" aria-label="Back">‹ Back</button>
+      <div class="brand" id="form-title">New Entry</div>
+      <span class="spacer"></span>
+    </header>
+
+    <form id="entry-form" class="form" autocomplete="off" novalidate>
+
+      <div class="notice info hidden" id="draft-notice">
+        Restored your unsaved entry. <button type="button" class="link" id="btn-discard-draft">Start fresh</button>
+      </div>
+
+      <!-- Step 1: photo -->
+      <fieldset class="card">
+        <legend><span class="step">1</span> Photo <small>फोटो</small></legend>
+        <input type="file" id="photo-input" accept="image/*" capture="environment" class="visually-hidden">
+        <div class="photo-box" id="photo-box" role="button" tabindex="0">
+          <img id="photo-preview" alt="" hidden>
+          <span id="photo-placeholder">📷 Tap to take photo<br><small>फोटो लें</small></span>
+        </div>
+        <button type="button" class="btn" id="btn-retake" hidden>Retake photo</button>
+      </fieldset>
+
+      <!-- Step 2: product type -->
+      <fieldset class="card">
+        <legend><span class="step">2</span> Product type <small>उत्पाद</small></legend>
+        <div class="type-grid" id="type-grid"></div>
+      </fieldset>
+
+      <!-- Step 3: production sheet -->
+      <fieldset class="card">
+        <legend><span class="step">3</span> Production sheet</legend>
+
+        <div class="grid2">
+          <label class="field full">
+            <span>Production date <small>उत्पादन तिथि</small></span>
+            <input type="date" name="productionDate" required>
+          </label>
+          <label class="field">
+            <span>Machine no. <small>मशीन नं</small></span>
+            <input type="text" name="machineNo" inputmode="numeric">
+          </label>
+          <label class="field">
+            <span>Design no. <small>डिजाइन नं</small></span>
+            <input type="text" name="designNo">
+          </label>
+          <label class="field">
+            <span>Serial no. <small>क्रमांक</small></span>
+            <input type="text" name="serialNo">
+          </label>
+          <label class="field">
+            <span>No. of colours <small>रंग की संख्या</small></span>
+            <select name="numColours" id="num-colours"></select>
+          </label>
+        </div>
+
+        <div id="colour-rows"></div>
+
+        <div class="totals">
+          <div class="total-line">
+            <span>Total metres/weight <small>कुल मीटर/वजन</small></span>
+            <output id="out-total-metres">–</output>
+          </div>
+          <div class="total-line big">
+            <span>Total cost <small>कुल लागत</small></span>
+            <output id="out-total-cost">–</output>
+          </div>
+          <div class="total-line big">
+            <span>Cost per metre <small>लागत मीटर</small></span>
+            <output id="out-cost-per-metre">–</output>
+          </div>
+          <label class="field">
+            <span>Wastage <small>नुकसान</small></span>
+            <input type="text" name="wastage" inputmode="decimal" placeholder="Enter manually">
+          </label>
+        </div>
+      </fieldset>
+
+      <p class="form-error hidden" id="form-error"></p>
+
+      <div class="form-actions">
+        <button type="submit" class="btn primary huge" id="btn-save">Save <small>सेव करें</small></button>
+        <button type="button" class="btn danger" id="btn-delete" hidden>Delete from this phone</button>
+      </div>
+    </form>
+  </section>
+
+  <!-- ============ SETTINGS SCREEN ============ -->
+  <section id="screen-settings" class="screen">
+    <header class="topbar">
+      <button class="icon-btn" id="btn-settings-back" aria-label="Back">‹ Back</button>
+      <div class="brand">Settings</div>
+      <span class="spacer"></span>
+    </header>
+
+    <form id="settings-form" class="form" autocomplete="off">
+      <fieldset class="card">
+        <legend>Google Sheet connection</legend>
+        <label class="field">
+          <span>Web app URL</span>
+          <input type="url" name="url" placeholder="https://script.google.com/macros/s/.../exec" autocapitalize="off" autocorrect="off" spellcheck="false">
+        </label>
+        <label class="field">
+          <span>Secret key <small>(same as SECRET in Code.gs)</small></span>
+          <input type="text" name="secret" autocapitalize="off" autocorrect="off" spellcheck="false">
+        </label>
+        <label class="field">
+          <span>Your name <small>आपका नाम</small></span>
+          <input type="text" name="staffName" placeholder="e.g. Ramesh">
+        </label>
+        <button type="submit" class="btn primary huge">Save settings</button>
+        <button type="button" class="btn" id="btn-test">Test connection</button>
+        <p id="test-result" class="hint"></p>
+      </fieldset>
+
+      <fieldset class="card">
+        <legend>Backup</legend>
+        <p class="hint">Every entry stays on this phone even after it syncs. You can also download a backup file of everything.</p>
+        <button type="button" class="btn" id="btn-export">Download backup (JSON)</button>
+        <p class="hint" id="storage-info"></p>
+      </fieldset>
+      <p class="hint center" id="app-version"></p>
+    </form>
+  </section>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
