@@ -1,4 +1,4 @@
-/* Tana Bana Tracker — big, high-contrast UI for factory-floor use */
+/* KSCI Costing Sheet — big, high-contrast UI for factory-floor use */
 :root {
   --bg: #f3f1ec;
   --card: #ffffff;
@@ -46,7 +46,7 @@ small { display: block; font-size: 0.8em; font-weight: 400; color: var(--muted);
   padding: calc(10px + var(--safe-top)) 12px 10px;
   background: var(--brand); color: var(--brand-ink);
 }
-.topbar .brand { flex: 1; font-size: 22px; font-weight: 700; text-align: center; }
+.topbar .brand { flex: 1; font-size: 20px; font-weight: 700; text-align: center; }
 .topbar .brand small { color: #c9c3ea; display: inline; margin-left: 6px; font-size: 0.7em; }
 .topbar .spacer, .topbar .icon-btn { min-width: 84px; }
 .icon-btn {

@@ -1,6 +1,6 @@
 {
-  "name": "Tana Bana Tracker",
-  "short_name": "Tana Bana",
+  "name": "KSCI Costing Sheet",
+  "short_name": "KSCI Costing",
   "description": "Rapier loom production entries with offline sync to Google Sheets",
   "start_url": "./",
   "scope": "./",

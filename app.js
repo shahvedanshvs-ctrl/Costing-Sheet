@@ -1,4 +1,4 @@
-/* Tana Bana Tracker — offline-first production entries for rapier looms.
+/* KSCI Costing Sheet — offline-first production entries for rapier looms.
  * Plain JavaScript, no build step. Data lives in IndexedDB on the phone and is
  * pushed to a Google Apps Script web app (see ../google-apps-script/Code.gs).
  */
@@ -25,7 +25,7 @@ const SYNC_RETRY_MS = 30000;
 /* ===================================================================
  * Storage (IndexedDB)
  * =================================================================== */
-const DB_NAME = 'tana-bana';
+const DB_NAME = 'tana-bana'; // internal storage name: do NOT rename, or saved entries on phones become invisible
 const DB_VERSION = 1;
 let dbPromise = null;
 
@@ -709,7 +709,7 @@ async function testConnection() {
 async function exportBackup() {
   const all = await db.all();
   const blob = new Blob([JSON.stringify({ exportedAt: new Date().toISOString(), entries: all }, null, 1)], { type: 'application/json' });
-  const name = `tana-bana-backup-${todayISO()}.json`;
+  const name = `ksci-costing-backup-${todayISO()}.json`;
   const file = new File([blob], name, { type: 'application/json' });
   if (navigator.canShare && navigator.canShare({ files: [file] })) {
     try { await navigator.share({ files: [file], title: name }); return; } catch (err) { if (err.name === 'AbortError') return; }
