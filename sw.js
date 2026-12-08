@@ -3,7 +3,7 @@
  * copy after a short wait or when offline.
  * When you change any app file, bump CACHE_VERSION so phones drop the old copy.
  */
-const CACHE_VERSION = 'ksci-costing-v1';
+const CACHE_VERSION = 'ksci-costing-v2';
 const APP_FILES = [
   './',
   './index.html',

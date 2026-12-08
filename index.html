@@ -19,7 +19,8 @@
   <!-- ============ LIST SCREEN ============ -->
   <section id="screen-list" class="screen active">
     <header class="topbar">
-      <div class="brand">KSCI Costing Sheet <small>लागत शीट</small></div>
+      <button class="icon-btn" id="btn-open-threads" aria-label="Thread purchases">🧵 Threads</button>
+      <div class="brand">KSCI Costing <small>लागत शीट</small></div>
       <button class="icon-btn" id="btn-open-settings" aria-label="Settings">⚙︎</button>
     </header>
 
@@ -30,103 +31,193 @@
     </div>
     <div class="notice warn hidden" id="setup-notice">
       Sync is not set up yet. Open <b>Settings ⚙︎</b> and paste the Google web app URL.
-      Entries are still saved safely on this phone.
+      Sheets are still saved safely on this phone.
+    </div>
+
+    <div class="tabs" role="tablist">
+      <button class="tab active" data-tab="in_progress" role="tab">In progress <small>चालू</small> <span class="count" id="count-open">0</span></button>
+      <button class="tab" data-tab="complete" role="tab">Completed <small>पूरा</small> <span class="count" id="count-done">0</span></button>
     </div>
 
     <main id="entry-list" class="list"></main>
-    <p class="empty hidden" id="empty-msg">No entries yet.<br>Tap <b>+ New Entry</b> to begin.</p>
+    <p class="empty hidden" id="empty-msg"></p>
 
     <div class="bottom-bar">
-      <button class="btn primary huge" id="btn-new">+ New Entry <small>नई एंट्री</small></button>
+      <button class="btn primary huge" id="btn-new">+ New Sheet <small>नई शीट</small></button>
     </div>
   </section>
 
-  <!-- ============ ENTRY FORM SCREEN ============ -->
+  <!-- ============ SHEET FORM SCREEN ============ -->
   <section id="screen-form" class="screen">
     <header class="topbar">
       <button class="icon-btn" id="btn-form-back" aria-label="Back">‹ Back</button>
-      <div class="brand" id="form-title">New Entry</div>
+      <div class="brand" id="form-title">New Sheet</div>
       <span class="spacer"></span>
     </header>
 
     <form id="entry-form" class="form" autocomplete="off" novalidate>
 
       <div class="notice info hidden" id="draft-notice">
-        Restored your unsaved entry. <button type="button" class="link" id="btn-discard-draft">Start fresh</button>
+        Restored your unsaved sheet. <button type="button" class="link" id="btn-discard-draft">Start fresh</button>
       </div>
+      <div class="notice info hidden" id="status-notice"></div>
 
-      <!-- Step 1: photo -->
+      <!-- Header -->
       <fieldset class="card">
-        <legend><span class="step">1</span> Photo <small>फोटो</small></legend>
+        <legend><span class="step">1</span> Sheet details <small>विवरण</small></legend>
+        <div class="grid2">
+          <label class="field full">
+            <span>Production date <small>उत्पादन तिथि</small></span>
+            <input type="date" data-p="productionDate">
+          </label>
+          <label class="field">
+            <span>Machine no. <small>मशीन नं</small></span>
+            <input type="text" data-p="machineNo" inputmode="numeric">
+          </label>
+          <label class="field">
+            <span>Design no. <small>डिजाइन नं</small></span>
+            <input type="text" data-p="designNo">
+          </label>
+          <label class="field">
+            <span>Serial no. <small>क्रमांक</small></span>
+            <input type="text" data-p="serialNo">
+          </label>
+          <label class="field">
+            <span>No. of colours <small>रंग की संख्या</small></span>
+            <select id="num-colours"></select>
+          </label>
+        </div>
+        <div class="field">
+          <span>Product type <small>उत्पाद</small></span>
+          <div class="type-grid" id="type-grid"></div>
+        </div>
+      </fieldset>
+
+      <!-- Threads -->
+      <fieldset class="card">
+        <legend><span class="step">2</span> Weft threads <small>बाना</small></legend>
+        <p class="hint">Stage 1: fill <b>Issued</b> when thread goes to the machine (add top-ups later).
+          Stage 2: fill <b>Left over</b> when the product is finished.</p>
+        <datalist id="thread-names"></datalist>
+        <div id="thread-rows"></div>
+      </fieldset>
+
+      <!-- Finishing -->
+      <fieldset class="card">
+        <legend><span class="step">3</span> Finishing &amp; costing <small>लागत</small></legend>
+        <div class="grid2">
+          <label class="field">
+            <span>Metres produced <small>मीटर उत्पादन</small></span>
+            <input type="text" inputmode="decimal" data-p="metres">
+          </label>
+          <label class="field">
+            <span>Standard waste % <small>मानक नुकसान %</small></span>
+            <input type="text" inputmode="decimal" data-p="stdWastePct">
+          </label>
+          <label class="field">
+            <span>Labour ₹ <small>मजदूरी</small></span>
+            <input type="text" inputmode="decimal" data-p="labour">
+          </label>
+          <label class="field">
+            <span>Factory overhead ₹ <small>फैक्ट्री खर्च</small></span>
+            <input type="text" inputmode="decimal" data-p="overhead">
+          </label>
+        </div>
+
+        <div class="totals" id="totals"></div>
+      </fieldset>
+
+      <!-- Photo -->
+      <fieldset class="card">
+        <legend><span class="step">4</span> Product photo <small>फोटो</small></legend>
         <input type="file" id="photo-input" accept="image/*" capture="environment" class="visually-hidden">
         <div class="photo-box" id="photo-box" role="button" tabindex="0">
           <img id="photo-preview" alt="" hidden>
-          <span id="photo-placeholder">📷 Tap to take photo<br><small>फोटो लें</small></span>
+          <span id="photo-placeholder">📷 Tap to take photo<br><small>फोटो लें · needed to complete</small></span>
         </div>
         <button type="button" class="btn" id="btn-retake" hidden>Retake photo</button>
       </fieldset>
 
-      <!-- Step 2: product type -->
-      <fieldset class="card">
-        <legend><span class="step">2</span> Product type <small>उत्पाद</small></legend>
-        <div class="type-grid" id="type-grid"></div>
-      </fieldset>
-
-      <!-- Step 3: production sheet -->
-      <fieldset class="card">
-        <legend><span class="step">3</span> Production sheet</legend>
-
-        <div class="grid2">
-          <label class="field full">
-            <span>Production date <small>उत्पादन तिथि</small></span>
-            <input type="date" name="productionDate" required>
-          </label>
-          <label class="field">
-            <span>Machine no. <small>मशीन नं</small></span>
-            <input type="text" name="machineNo" inputmode="numeric">
-          </label>
-          <label class="field">
-            <span>Design no. <small>डिजाइन नं</small></span>
-            <input type="text" name="designNo">
-          </label>
-          <label class="field">
-            <span>Serial no. <small>क्रमांक</small></span>
-            <input type="text" name="serialNo">
-          </label>
-          <label class="field">
-            <span>No. of colours <small>रंग की संख्या</small></span>
-            <select name="numColours" id="num-colours"></select>
-          </label>
-        </div>
-
-        <div id="colour-rows"></div>
-
-        <div class="totals">
-          <div class="total-line">
-            <span>Total metres/weight <small>कुल मीटर/वजन</small></span>
-            <output id="out-total-metres">–</output>
-          </div>
-          <div class="total-line big">
-            <span>Total cost <small>कुल लागत</small></span>
-            <output id="out-total-cost">–</output>
-          </div>
-          <div class="total-line big">
-            <span>Cost per metre <small>लागत मीटर</small></span>
-            <output id="out-cost-per-metre">–</output>
-          </div>
-          <label class="field">
-            <span>Wastage <small>नुकसान</small></span>
-            <input type="text" name="wastage" inputmode="decimal" placeholder="Enter manually">
-          </label>
-        </div>
-      </fieldset>
-
-      <p class="form-error hidden" id="form-error"></p>
+      <div class="form-error hidden" id="form-error"></div>
 
       <div class="form-actions">
-        <button type="submit" class="btn primary huge" id="btn-save">Save <small>सेव करें</small></button>
-        <button type="button" class="btn danger" id="btn-delete" hidden>Delete from this phone</button>
+        <button type="button" class="btn huge" id="btn-save-open">Save · In progress <small>चालू रखें</small></button>
+        <button type="button" class="btn primary huge" id="btn-save-done">✓ Complete sheet <small>शीट पूरी करें</small></button>
+        <button type="button" class="btn danger" id="btn-delete" hidden>Delete sheet</button>
       </div>
+    </form>
+  </section>
+
+  <!-- ============ THREADS (PURCHASES) SCREEN ============ -->
+  <section id="screen-threads" class="screen">
+    <header class="topbar">
+      <button class="icon-btn" id="btn-threads-back" aria-label="Back">‹ Back</button>
+      <div class="brand">Thread purchases <small>खरीद</small></div>
+      <span class="spacer"></span>
+    </header>
+    <div class="form">
+      <p class="hint">Purchases can be added here or typed straight into the <b>Threads</b> tab of the Google Sheet.
+        Tap a purchase to edit it. Changes do not alter sheets already filled in.</p>
+      <div id="purchase-list"></div>
+      <p class="empty hidden" id="purchase-empty">No purchases yet.</p>
+    </div>
+    <div class="bottom-bar">
+      <button class="btn primary huge" id="btn-new-purchase">+ Add purchase <small>नई खरीद</small></button>
+    </div>
+  </section>
+
+  <!-- ============ PURCHASE FORM SCREEN ============ -->
+  <section id="screen-purchase" class="screen">
+    <header class="topbar">
+      <button class="icon-btn" id="btn-purchase-back" aria-label="Back">‹ Back</button>
+      <div class="brand" id="purchase-title">Add purchase</div>
+      <span class="spacer"></span>
+    </header>
+    <form id="purchase-form" class="form" autocomplete="off" novalidate>
+      <fieldset class="card">
+        <label class="field">
+          <span>Thread name <small>बाना / धागा</small></span>
+          <input type="text" name="name" list="thread-names" placeholder="e.g. Kora, Zari">
+        </label>
+        <label class="field">
+          <span>Supplier / company <small>कंपनी</small></span>
+          <input type="text" name="supplier">
+        </label>
+        <div class="grid2">
+          <label class="field">
+            <span>Unit <small>इकाई</small></span>
+            <select name="unit">
+              <option value="bundle">Bundle (B)</option>
+              <option value="cone">Cone (C)</option>
+            </select>
+          </label>
+          <label class="field">
+            <span>Rate ₹/kg <small>दर</small></span>
+            <input type="text" name="rate" inputmode="decimal">
+          </label>
+          <label class="field">
+            <span>Gross weight / unit (g) <small>कुल वजन</small></span>
+            <input type="text" name="gross" inputmode="decimal" placeholder="with cone">
+          </label>
+          <label class="field">
+            <span>Empty cone / unit (g) <small>खाली कोन</small></span>
+            <input type="text" name="cone" inputmode="decimal">
+          </label>
+          <label class="field">
+            <span>Purchase date <small>खरीद तिथि</small></span>
+            <input type="date" name="date">
+          </label>
+          <label class="field">
+            <span>Lot / bill no. <small>लॉट / बिल</small></span>
+            <input type="text" name="lotNo">
+          </label>
+        </div>
+        <label class="check">
+          <input type="checkbox" name="active" checked> Show in lists (untick when used up)
+        </label>
+      </fieldset>
+      <div class="form-error hidden" id="purchase-error"></div>
+      <button type="submit" class="btn primary huge">Save purchase</button>
     </form>
   </section>
 
@@ -160,7 +251,7 @@
 
       <fieldset class="card">
         <legend>Backup</legend>
-        <p class="hint">Every entry stays on this phone even after it syncs. You can also download a backup file of everything.</p>
+        <p class="hint">Download a file with every sheet and purchase on this phone.</p>
         <button type="button" class="btn" id="btn-export">Download backup (JSON)</button>
         <p class="hint" id="storage-info"></p>
       </fieldset>
